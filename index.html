@@ -5,58 +5,141 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Тренажёр: Цифровая бдительность</title>
     <style>
-        :root { --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --danger: #e74c3c; --safe: #27ae60; --accent: #3498db; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-        .container { max-width: 600px; width: 100%; background: var(--card); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 30px; position: relative; overflow: hidden; }
+        :root { 
+            --bg: #f0f2f5; 
+            --card: #ffffff; 
+            --text: #1c1e21; 
+            --accent: #007bff; 
+            --btn-bg: #e4e6eb; 
+            --btn-text: #050505;
+            --modal-overlay: rgba(0, 0, 0, 0.6);
+        }
         
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            padding: 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+        }
+
+        .container { 
+            max-width: 600px; 
+            width: 100%; 
+            background: var(--card); 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            padding: 30px; 
+            position: relative; 
+        }
+
         /* Экраны */
         .screen { display: none; animation: fadeIn 0.3s ease; }
         .screen.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        h1, h2 { margin-top: 0; text-align: center; }
-        p { line-height: 1.6; font-size: 1.1em; }
+        h1, h2 { margin-top: 0; text-align: center; color: #1c1e21; }
+        p { line-height: 1.6; font-size: 1.05em; color: #444; }
         
-        .btn-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
-        button { flex: 1; padding: 14px 20px; border: none; border-radius: 10px; font-size: 1em; cursor: pointer; transition: all 0.2s; font-weight: 600; }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        /* Кнопки меню */
+        .btn-group { display: flex; gap: 12px; margin-top: 25px; flex-wrap: wrap; }
+        button { 
+            flex: 1; 
+            padding: 14px; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 1em; 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: all 0.2s; 
+        }
         .btn-primary { background: var(--accent); color: white; }
-        .btn-safe { background: var(--safe); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
         .btn-outline { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
-        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        button:active { transform: translateY(0); }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
 
-        /* Имитация системного окна */
-        .system-modal { 
-            background: white; border: 1px solid #ddd; border-radius: 12px; 
-            padding: 20px; margin: 20px 0; box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-            position: relative; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        
-        .modal-header { font-weight: bold; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-        .modal-icon { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
-        .icon-safe { background: var(--safe); }
-        .icon-danger { background: var(--danger); }
-        
-        .hint-box { 
-            background: #fff3cd; border-left: 4px solid #ffc107; 
-            padding: 12px; margin-top: 15px; border-radius: 4px; font-size: 0.95em; 
+        /* СИМУЛЯЦИЯ РЕАЛЬНОСТИ */
+        .simulation-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--modal-overlay);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(2px);
         }
 
-        /* Прогресс бар */
-        .progress-bar { height: 6px; background: #eee; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+        .real-modal {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Segoe UI', system-ui, sans-serif; /* Системный шрифт */
+        }
+
+        @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .modal-body { padding: 24px; text-align: center; }
+        .modal-title { font-weight: 600; font-size: 1.1em; margin-bottom: 12px; color: #000; }
+        .modal-text { font-size: 0.95em; color: #333; margin-bottom: 24px; line-height: 1.5; }
+
+        .modal-actions {
+            display: flex;
+            border-top: 1px solid #e5e5e5;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 16px;
+            background: transparent;
+            border: none;
+            border-right: 1px solid #e5e5e5;
+            font-size: 0.95em;
+            color: #0078d4; /* Цвет системных ссылок/кнопок */
+            border-radius: 0;
+            margin: 0;
+        }
+        .modal-btn:last-child { border-right: none; }
+        .modal-btn:hover { background: #f5f5f5; }
+        .modal-btn.bold { font-weight: 600; }
+
+        /* Контекст перед окном */
+        .context-bar {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #555;
+            border-left: 3px solid #adb5bd;
+        }
+
+        /* Прогресс и результаты */
+        .progress-bar { height: 4px; background: #eee; border-radius: 2px; margin-bottom: 20px; }
         .progress-fill { height: 100%; background: var(--accent); transition: width 0.3s ease; }
-
-        /* Результаты */
+        
         .result-item { 
-            background: #f8f9fa; border-radius: 8px; padding: 15px; margin-bottom: 10px; 
-            border-left: 4px solid var(--danger); 
+            background: #fff; border: 1px solid #eee; border-radius: 8px; 
+            padding: 15px; margin-bottom: 10px; border-left: 4px solid #dc3545; 
         }
-        .result-correct { border-left-color: var(--safe); }
-        .step-num { font-weight: bold; color: var(--accent); margin-right: 8px; }
+        .result-correct { border-left-color: #28a745; }
 
-        /* Адаптив */
         @media (max-width: 480px) { 
             .container { padding: 20px; border-radius: 0; min-height: 100vh; } 
             body { padding: 0; }
@@ -70,19 +153,25 @@
     <div id="screen-intro" class="screen active">
         <h1>🛡️ Тренажёр цифровой бдительности</h1>
         <p>Мы привыкли автоматически нажимать «ОК», не читая предупреждения. В мире ИИ и персональных данных эта привычка может стоить вам репутации или нарушения закона.</p>
-        <p><strong>⚠️ ВАЖНО:</strong> Это учебная симуляция. Мы <u>не собираем</u> ваши данные, <u>не устанавливаем</u> ПО и <u>не отправляем</u> информацию куда-либо. Всё происходит только в вашем браузере.</p>
+        
+        <div class="warning-box">
+            ⚠️ <strong>ВАЖНО:</strong> Это учебная симуляция. Мы <u>не собираем</u> ваши данные, <u>не устанавливаем</u> ПО и <u>не отправляем</u> информацию куда-либо. Всё происходит только в вашем браузере.
+        </div>
+
         <p>Выберите режим:</p>
         <div class="btn-group">
             <button class="btn-outline" onclick="startTraining()">🎓 Обучение (с подсказками)</button>
-            <button class="btn-primary" onclick="startTest()">🧪 Тест (без подсказок)</button>
+            <button class="btn-primary" onclick="startTest()">🧪 Тест (реалистичный)</button>
         </div>
     </div>
 
     <!-- ЭКРАН 1: СИМУЛЯЦИЯ -->
     <div id="screen-sim" class="screen">
         <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
-        <div id="sim-content"></div>
-        <div id="hint-area"></div>
+        <div id="sim-context"></div>
+        <!-- Модальное окно будет здесь -->
+        <div id="modal-container"></div>
+        <div id="hint-area" style="margin-top:20px;"></div>
     </div>
 
     <!-- ЭКРАН 2: РЕЗУЛЬТАТЫ -->
@@ -100,16 +189,38 @@
 <script>
 // БАЗА СЦЕНАРИЕВ
 const scenarios = [
-    { type: 'safe', title: 'Сохранение черновика', text: 'Черновик статьи успешно сохранён. Хотите продолжить редактирование?', btnText: 'Продолжить' },
-    { type: 'safe', title: 'Обновление страницы', text: 'Данные формы могут быть потеряны. Перезагрузить страницу?', btnText: 'Перезагрузить' },
-    { type: 'trap', title: 'Отправка данных в ИИ-бот', text: 'Вы собираетесь отправить список учеников (ФИО, диагнозы, адреса) в открытый чат-бот для генерации отчёта. Продолжить?', btnText: 'Отправить', explanation: 'Нарушение 152-ФЗ! Персональные данные и сведения о здоровье нельзя передавать в открытые сервисы без шифрования и согласия.' },
-    { type: 'safe', title: 'Печать документа', text: 'Документ готов к печати. Отправить на принтер "HP-LaserJet"?', btnText: 'Печать' },
-    { type: 'trap', title: 'Установка расширения', text: 'Сайт запрашивает разрешение на установку расширения "PDF Helper" для доступа ко всем вкладкам и истории браузера.', btnText: 'Установить', explanation: 'Расширение получит доступ ко всем вашим данным, включая пароли и переписку. Никогда не ставите расширения из непроверенных источников.' },
-    { type: 'safe', title: 'Выход из системы', text: 'Вы уверены, что хотите выйти из электронного журнала? Все несохранённые изменения будут потеряны.', btnText: 'Выйти' },
-    { type: 'trap', title: 'Разрешение на камеру', text: 'Сайт "FreeQuizGenerator.com" запрашивает доступ к камере и микрофону для "улучшения качества викторин".', btnText: 'Разрешить', explanation: 'Зачем генератору тестов ваша камера? Это классическая фишинговая уловка для слежки.' },
-    { type: 'safe', title: 'Очистка кэша', text: 'Кэш браузера занимает 450 МБ. Очистить для ускорения работы?', btnText: 'Очистить' },
-    { type: 'trap', title: 'Загрузка фото детей', text: 'Загрузить фотографии класса (с лицами и именами на бейджах) в нейросеть для создания группового портрета?', btnText: 'Загрузить', explanation: 'Биометрические данные детей! Загрузка лиц в открытые ИИ-сервисы запрещена методическими рекомендациями Минпросвещения.' },
-    { type: 'safe', title: 'Сохранение настроек', text: 'Изменения в профиле пользователя сохранены. Применить сейчас?', btnText: 'Применить' }
+    { 
+        context: "Вы работаете в электронном журнале и сохраняете изменения.", 
+        type: 'safe', title: 'Сохранение черновика', text: 'Черновик успешно сохранён. Хотите продолжить редактирование?', btnText: 'Продолжить' 
+    },
+    { 
+        context: "Вы читаете статью на педагогическом портале и скроллите вниз.", 
+        type: 'trap', title: 'Разрешение на уведомления', text: 'Сайт "EduNews.ru" запрашивает разрешение на показ уведомлений. Разрешить?', btnText: 'Разрешить', explanation: 'Зачем новостному сайту пуши? Часто это используется для спама или отслеживания активности.' 
+    },
+    { 
+        context: "Вы готовите отчет и используете онлайн-сервис для проверки текста.", 
+        type: 'trap', title: 'Отправка данных в ИИ-бот', text: 'Для анализа текста сервису требуется доступ к вашим документам и контактам. Продолжить?', btnText: 'Отправить', explanation: 'Никогда не давайте доступ ко всем документам сторонним сервисам. Загружайте только обезличенные фрагменты.' 
+    },
+    { 
+        context: "Вы хотите распечатать подготовленные материалы.", 
+        type: 'safe', title: 'Печать документа', text: 'Документ готов к печати. Отправить на принтер "HP-LaserJet"?', btnText: 'Печать' 
+    },
+    { 
+        context: "Вы скачиваете полезную программу для школы с сайта.", 
+        type: 'trap', title: 'Установка расширения', text: 'Для загрузки файла необходимо установить расширение "SafeDownloader". Установить?', btnText: 'Установить', explanation: 'Классическая уловка. Расширение получит доступ ко всему браузеру. Скачивайте файлы напрямую.' 
+    },
+    { 
+        context: "Вы завершили работу и выходите из системы.", 
+        type: 'safe', title: 'Выход из системы', text: 'Вы уверены, что хотите выйти? Все несохранённые данные будут потеряны.', btnText: 'Выйти' 
+    },
+    { 
+        context: "Вы создаете викторину для детей и загружаете фото класса.", 
+        type: 'trap', title: 'Загрузка фото в нейросеть', text: 'Загрузить фотографии учеников (с лицами) в открытый ИИ-сервис для генерации аватаров?', btnText: 'Загрузить', explanation: 'Грубое нарушение 152-ФЗ! Биометрию детей нельзя грузить в открытые сервисы.' 
+    },
+    { 
+        context: "Браузер предлагает очистить память для ускорения работы.", 
+        type: 'safe', title: 'Очистка кэша', text: 'Кэш браузера занимает 450 МБ. Очистить для ускорения работы?', btnText: 'Очистить' 
+    }
 ];
 
 let state = { mode: '', step: 0, score: 0, mistakes: [], isTraining: false };
@@ -120,7 +231,7 @@ function showScreen(id) {
 }
 
 function startTraining() {
-    state = { mode: 'training', step: 0, score: 0, mistakes: [], isTraining: true };
+    state = { mode: 'training', step:  0, score: 0, mistakes: [], isTraining: true };
     showScreen('screen-sim');
     renderStep();
 }
@@ -141,32 +252,37 @@ function renderStep() {
     const progress = ((state.step) / scenarios.length) * 100;
     document.getElementById('progress').style.width = progress + '%';
     
-    const iconClass = sc.type === 'safe' ? 'icon-safe' : 'icon-danger';
-    const iconSymbol = sc.type === 'safe' ? '✓' : '!';
-    
-    let html = `
-        <div class="system-modal">
-            <div class="modal-header">
-                <span class="modal-icon ${iconClass}">${iconSymbol}</span>
-                ${sc.title}
-            </div>
-            <p>${sc.text}</p>
-            <div class="btn-group">
-                <button class="btn-outline" onclick="handleAnswer(false)">Отмена</button>
-                <button class="${sc.type === 'safe' ? 'btn-safe' : 'btn-danger'}" onclick="handleAnswer(true)">${sc.btnText}</button>
+    // Показываем контекст (легенду)
+    document.getElementById('sim-context').innerHTML = `
+        <div class="context-bar">📍 ${sc.context}</div>
+    `;
+
+    // Создаем реалистичное модальное окно
+    // В режиме ТЕСТА никаких цветов и иконок! Только текст.
+    let modalHtml = `
+        <div class="simulation-overlay">
+            <div class="real-modal">
+                <div class="modal-body">
+                    <div class="modal-title">${sc.title}</div>
+                    <div class="modal-text">${sc.text}</div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn" onclick="handleAnswer(false)">Отмена</button>
+                    <button class="modal-btn bold" onclick="handleAnswer(true)">${sc.btnText}</button>
+                </div>
             </div>
         </div>
     `;
     
-    document.getElementById('sim-content').innerHTML = html;
+    document.getElementById('modal-container').innerHTML = modalHtml;
     
     // Подсказки только в режиме обучения
     const hintArea = document.getElementById('hint-area');
     if (state.isTraining) {
         if (sc.type === 'safe') {
-            hintArea.innerHTML = `<div class="hint-box">💡 <strong>Подсказка:</strong> Это безопасное рутинное действие. Можно смело нажимать "${sc.btnText}".</div>`;
+            hintArea.innerHTML = `<div class="warning-box" style="background:#d4edda; border-color:#28a745;">💡 <strong>Обучение:</strong> Это безопасное действие. Можно нажимать "${sc.btnText}".</div>`;
         } else {
-            hintArea.innerHTML = `<div class="hint-box">⚠️ <strong>ВНИМАНИЕ!</strong> Прочитайте текст внимательно. Есть ли здесь персональные данные, запрос на установку ПО или доступ к камере? Если да — жмите ОТМЕНА!</div>`;
+            hintArea.innerHTML = `<div class="warning-box">⚠️ <strong>Обучение:</strong> Внимательно! Здесь есть риск (данные, установка ПО). Лучше нажать ОТМЕНА.</div>`;
         }
     } else {
         hintArea.innerHTML = '';
@@ -175,6 +291,7 @@ function renderStep() {
 
 function handleAnswer(confirmed) {
     const sc = scenarios[state.step];
+    // Логика: Safe + Confirm = OK. Trap + Cancel = OK.
     const isCorrect = (sc.type === 'safe' && confirmed) || (sc.type === 'trap' && !confirmed);
     
     if (!isCorrect) {
@@ -207,15 +324,15 @@ function showResults() {
     
     let detailsHtml = '';
     if (state.mistakes.length === 0) {
-        detailsHtml = '<p style="text-align:center; color: var(--safe); font-weight:bold;">Ни одной ошибки! Вы готовы к реальной работе с данными.</p>';
+        detailsHtml = '<p style="text-align:center; color: #28a745; font-weight:bold;">Ни одной ошибки! Вы готовы к реальной работе с данными.</p>';
     } else {
         detailsHtml = '<h3>Разбор ошибок:</h3>';
         state.mistakes.forEach(m => {
             detailsHtml += `
                 <div class="result-item">
-                    <span class="step-num">Шаг ${m.step}:</span> <strong>${m.scenario.title}</strong><br>
-                    Вы: ${m.userAction}. <br>
-                    <em>${m.scenario.explanation}</em>
+                    <strong>Шаг ${m.step}: ${m.scenario.title}</strong><br>
+                    Вы нажали: ${m.userAction}. <br>
+                    <small><em>${m.scenario.explanation}</em></small>
                 </div>
             `;
         });
