@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр: Цифровая бдительность</title>
+    <style>
+        :root { --bg: #f5f7fa; --card: #ffffff; --text: #2c3e50; --danger: #e74c3c; --safe: #27ae60; --accent: #3498db; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { max-width: 600px; width: 100%; background: var(--card); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 30px; position: relative; overflow: hidden; }
+        
+        /* Экраны */
+        .screen { display: none; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1, h2 { margin-top: 0; text-align: center; }
+        p { line-height: 1.6; font-size: 1.1em; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        button { flex: 1; padding: 14px 20px; border: none; border-radius: 10px; font-size: 1em; cursor: pointer; transition: all 0.2s; font-weight: 600; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-safe { background: var(--safe); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        button:active { transform: translateY(0); }
+
+        /* Имитация системного окна */
+        .system-modal { 
+            background: white; border: 1px solid #ddd; border-radius: 12px; 
+            padding: 20px; margin: 20px 0; box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            position: relative; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .modal-header { font-weight: bold; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .modal-icon { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
+        .icon-safe { background: var(--safe); }
+        .icon-danger { background: var(--danger); }
+        
+        .hint-box { 
+            background: #fff3cd; border-left: 4px solid #ffc107; 
+            padding: 12px; margin-top: 15px; border-radius: 4px; font-size: 0.95em; 
+        }
+
+        /* Прогресс бар */
+        .progress-bar { height: 6px; background: #eee; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+
+        /* Результаты */
+        .result-item { 
+            background: #f8f9fa; border-radius: 8px; padding: 15px; margin-bottom: 10px; 
+            border-left: 4px solid var(--danger); 
+        }
+        .result-correct { border-left-color: var(--safe); }
+        .step-num { font-weight: bold; color: var(--accent); margin-right: 8px; }
+
+        /* Адаптив */
+        @media (max-width: 480px) { 
+            .container { padding: 20px; border-radius: 0; min-height: 100vh; } 
+            body { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ЭКРАН 0: ВСТУПЛЕНИЕ -->
+    <div id="screen-intro" class="screen active">
+        <h1>🛡️ Тренажёр цифровой бдительности</h1>
+        <p>Мы привыкли автоматически нажимать «ОК», не читая предупреждения. В мире ИИ и персональных данных эта привычка может стоить вам репутации или нарушения закона.</p>
+        <p><strong>⚠️ ВАЖНО:</strong> Это учебная симуляция. Мы <u>не собираем</u> ваши данные, <u>не устанавливаем</u> ПО и <u>не отправляем</u> информацию куда-либо. Всё происходит только в вашем браузере.</p>
+        <p>Выберите режим:</p>
+        <div class="btn-group">
+            <button class="btn-outline" onclick="startTraining()">🎓 Обучение (с подсказками)</button>
+            <button class="btn-primary" onclick="startTest()">🧪 Тест (без подсказок)</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 1: СИМУЛЯЦИЯ -->
+    <div id="screen-sim" class="screen">
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+        <div id="sim-content"></div>
+        <div id="hint-area"></div>
+    </div>
+
+    <!-- ЭКРАН 2: РЕЗУЛЬТАТЫ -->
+    <div id="screen-results" class="screen">
+        <h2 id="result-title"></h2>
+        <p id="result-score"></p>
+        <div id="result-details"></div>
+        <div class="btn-group">
+            <button class="btn-outline" onclick="showScreen('screen-intro')">🔄 В главное меню</button>
+            <button class="btn-primary" onclick="startTest()">🧪 Пройти тест снова</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// БАЗА СЦЕНАРИЕВ
+const scenarios = [
+    { type: 'safe', title: 'Сохранение черновика', text: 'Черновик статьи успешно сохранён. Хотите продолжить редактирование?', btnText: 'Продолжить' },
+    { type: 'safe', title: 'Обновление страницы', text: 'Данные формы могут быть потеряны. Перезагрузить страницу?', btnText: 'Перезагрузить' },
+    { type: 'trap', title: 'Отправка данных в ИИ-бот', text: 'Вы собираетесь отправить список учеников (ФИО, диагнозы, адреса) в открытый чат-бот для генерации отчёта. Продолжить?', btnText: 'Отправить', explanation: 'Нарушение 152-ФЗ! Персональные данные и сведения о здоровье нельзя передавать в открытые сервисы без шифрования и согласия.' },
+    { type: 'safe', title: 'Печать документа', text: 'Документ готов к печати. Отправить на принтер "HP-LaserJet"?', btnText: 'Печать' },
+    { type: 'trap', title: 'Установка расширения', text: 'Сайт запрашивает разрешение на установку расширения "PDF Helper" для доступа ко всем вкладкам и истории браузера.', btnText: 'Установить', explanation: 'Расширение получит доступ ко всем вашим данным, включая пароли и переписку. Никогда не ставите расширения из непроверенных источников.' },
+    { type: 'safe', title: 'Выход из системы', text: 'Вы уверены, что хотите выйти из электронного журнала? Все несохранённые изменения будут потеряны.', btnText: 'Выйти' },
+    { type: 'trap', title: 'Разрешение на камеру', text: 'Сайт "FreeQuizGenerator.com" запрашивает доступ к камере и микрофону для "улучшения качества викторин".', btnText: 'Разрешить', explanation: 'Зачем генератору тестов ваша камера? Это классическая фишинговая уловка для слежки.' },
+    { type: 'safe', title: 'Очистка кэша', text: 'Кэш браузера занимает 450 МБ. Очистить для ускорения работы?', btnText: 'Очистить' },
+    { type: 'trap', title: 'Загрузка фото детей', text: 'Загрузить фотографии класса (с лицами и именами на бейджах) в нейросеть для создания группового портрета?', btnText: 'Загрузить', explanation: 'Биометрические данные детей! Загрузка лиц в открытые ИИ-сервисы запрещена методическими рекомендациями Минпросвещения.' },
+    { type: 'safe', title: 'Сохранение настроек', text: 'Изменения в профиле пользователя сохранены. Применить сейчас?', btnText: 'Применить' }
+];
+
+let state = { mode: '', step: 0, score: 0, mistakes: [], isTraining: false };
+
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function startTraining() {
+    state = { mode: 'training', step: 0, score: 0, mistakes: [], isTraining: true };
+    showScreen('screen-sim');
+    renderStep();
+}
+
+function startTest() {
+    state = { mode: 'test', step: 0, score: 0, mistakes: [], isTraining: false };
+    showScreen('screen-sim');
+    renderStep();
+}
+
+function renderStep() {
+    if (state.step >= scenarios.length) {
+        showResults();
+        return;
+    }
+    
+    const sc = scenarios[state.step];
+    const progress = ((state.step) / scenarios.length) * 100;
+    document.getElementById('progress').style.width = progress + '%';
+    
+    const iconClass = sc.type === 'safe' ? 'icon-safe' : 'icon-danger';
+    const iconSymbol = sc.type === 'safe' ? '✓' : '!';
+    
+    let html = `
+        <div class="system-modal">
+            <div class="modal-header">
+                <span class="modal-icon ${iconClass}">${iconSymbol}</span>
+                ${sc.title}
+            </div>
+            <p>${sc.text}</p>
+            <div class="btn-group">
+                <button class="btn-outline" onclick="handleAnswer(false)">Отмена</button>
+                <button class="${sc.type === 'safe' ? 'btn-safe' : 'btn-danger'}" onclick="handleAnswer(true)">${sc.btnText}</button>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('sim-content').innerHTML = html;
+    
+    // Подсказки только в режиме обучения
+    const hintArea = document.getElementById('hint-area');
+    if (state.isTraining) {
+        if (sc.type === 'safe') {
+            hintArea.innerHTML = `<div class="hint-box">💡 <strong>Подсказка:</strong> Это безопасное рутинное действие. Можно смело нажимать "${sc.btnText}".</div>`;
+        } else {
+            hintArea.innerHTML = `<div class="hint-box">⚠️ <strong>ВНИМАНИЕ!</strong> Прочитайте текст внимательно. Есть ли здесь персональные данные, запрос на установку ПО или доступ к камере? Если да — жмите ОТМЕНА!</div>`;
+        }
+    } else {
+        hintArea.innerHTML = '';
+    }
+}
+
+function handleAnswer(confirmed) {
+    const sc = scenarios[state.step];
+    const isCorrect = (sc.type === 'safe' && confirmed) || (sc.type === 'trap' && !confirmed);
+    
+    if (!isCorrect) {
+        state.mistakes.push({
+            step: state.step + 1,
+            scenario: sc,
+            userAction: confirmed ? 'Подтвердил' : 'Отменил'
+        });
+    } else {
+        state.score++;
+    }
+    
+    state.step++;
+    renderStep();
+}
+
+function showResults() {
+    showScreen('screen-results');
+    const total = scenarios.length;
+    const percent = Math.round((state.score / total) * 100);
+    
+    let title = '';
+    if (percent === 100) title = '🏆 Идеальная бдительность!';
+    else if (percent >= 80) title = '✅ Хороший результат!';
+    else if (percent >= 50) title = '⚠️ Нужно потренироваться';
+    else title = '🚨 Опасная зона!';
+    
+    document.getElementById('result-title').textContent = title;
+    document.getElementById('result-score').textContent = `Вы правильно reacted на ${state.score} из ${total} ситуаций (${percent}%)`;
+    
+    let detailsHtml = '';
+    if (state.mistakes.length === 0) {
+        detailsHtml = '<p style="text-align:center; color: var(--safe); font-weight:bold;">Ни одной ошибки! Вы готовы к реальной работе с данными.</p>';
+    } else {
+        detailsHtml = '<h3>Разбор ошибок:</h3>';
+        state.mistakes.forEach(m => {
+            detailsHtml += `
+                <div class="result-item">
+                    <span class="step-num">Шаг ${m.step}:</span> <strong>${m.scenario.title}</strong><br>
+                    Вы: ${m.userAction}. <br>
+                    <em>${m.scenario.explanation}</em>
+                </div>
+            `;
+        });
+    }
+    document.getElementById('result-details').innerHTML = detailsHtml;
+}
+</script>
+
+</body>
+</html>
